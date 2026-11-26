@@ -1,0 +1,18 @@
+#!/bin/sh
+# Run the full unit test suite and JS syntax check for comfyui-blindbox-draft.
+# In CI, ./ci/setup prepares BLINDBOX_PYTHON with CPU torch, pillow, and pytest so
+# every test runs with zero skips.
+set -eu
+cd "$(dirname "$0")"
+
+PY="${BLINDBOX_PYTHON:-python3}"
+
+if command -v node >/dev/null 2>&1; then
+  node --check web/blindbox_wall.js
+fi
+
+if [ "${CI:-}" = "true" ]; then
+  exec "$PY" -m pytest -v --import-mode=importlib --strict-markers -ra tests/
+fi
+
+exec "$PY" -m pytest -v --import-mode=importlib tests/

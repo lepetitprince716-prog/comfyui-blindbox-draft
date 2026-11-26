@@ -1,0 +1,173 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "anima-base-v1.0.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_06b_base.safetensors",
+      "type": "stable_diffusion",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "BlindBoxLoRARack",
+    "inputs": {
+      "rack_source": "folder_autoscan",
+      "root_folder": "Anima",
+      "rating_filter": "sfw_only",
+      "expected_blocks": 28,
+      "style_lora_mode": "blindbox_auto",
+      "locked_style_lora": "none",
+      "locked_style_strength": 0.7,
+      "character_lora_mode": "locked",
+      "locked_char_lora": "Anima/character/YOUR_CHARACTER_LORA.safetensors",
+      "locked_char_strength": 0.8,
+      "concept_lora_mode": "off",
+      "locked_concept_lora": "none",
+      "locked_concept_strength": 0.7,
+      "outfit_lora_mode": "off",
+      "locked_outfit_lora": "none",
+      "locked_outfit_strength": 0.75,
+      "custom_rack_json": "",
+      "locked_char_triggers": "",
+      "include_filter": "",
+      "exclude_filter": "",
+      "base_model_filter": "anima"
+    }
+  },
+  "5": {
+    "class_type": "BlindBoxPromptDeck",
+    "inputs": {
+      "subject_prompt": "1girl, anime illustration",
+      "chaos": 75,
+      "count": 24,
+      "box_seed": 20261126,
+      "style_source": "lora_and_tags",
+      "lock_style": false,
+      "lock_character": true,
+      "lock_outfit": false,
+      "lock_scene": false,
+      "lora_rack": [
+        "4",
+        0
+      ],
+      "style_override": "",
+      "character_override": "1girl, solo, silver bob hair, amber eyes",
+      "outfit_override": "",
+      "scene_override": "",
+      "extra_negative": "",
+      "lora_groups_override": 0,
+      "micro_batch_hint": 4
+    }
+  },
+  "6": {
+    "class_type": "AnimaMultiPromptBatchDraft",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "deck": [
+        "5",
+        0
+      ],
+      "turbo_lora": "Anima/turbo/AnimaTurboBase11_v1.safetensors",
+      "turbo_strength": 0.9,
+      "width": 576,
+      "height": 768,
+      "steps": 6,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "micro_batch": 4,
+      "preview_every_n_steps": 2,
+      "wall_decode_mode": "auto_fast_wall"
+    }
+  },
+  "9": {
+    "class_type": "BlindBoxPreviewWall",
+    "inputs": {
+      "bundle": [
+        "6",
+        1
+      ],
+      "images": [
+        "6",
+        0
+      ],
+      "run_id": [
+        "6",
+        2
+      ]
+    }
+  },
+  "7": {
+    "class_type": "DraftPickAndEnhance",
+    "inputs": {
+      "model_refine": [
+        "1",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "selected_indices": "1",
+      "enhance_mode": "creative_reimagine",
+      "target_width": 896,
+      "target_height": 1152,
+      "denoise": 0.0,
+      "steps": 0,
+      "cfg": 0.0,
+      "variation_count": 2,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "bundle": [
+        "9",
+        0
+      ],
+      "run_id_fallback": "",
+      "turbo_lora_for_strict_turbo": "Anima/turbo/AnimaTurboBase11_v1.safetensors",
+      "turbo_strength": 0.9,
+      "override_style_lora": "keep_draft",
+      "override_style_strength": 0.65,
+      "char_lora_override": "keep_draft",
+      "char_lora_strength": 0.8,
+      "char_lora_end_percent": 0.65,
+      "extra_prompt_append": "",
+      "steppe_hff": 0.65
+    }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "7",
+        0
+      ],
+      "filename_prefix": "blindbox_enhanced"
+    }
+  }
+}

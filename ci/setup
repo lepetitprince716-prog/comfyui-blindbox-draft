@@ -1,0 +1,28 @@
+#!/bin/sh
+# Prepares a lightweight CPU venv (pytest, pillow, CPU torch) for ./check in CI.
+# pip wheels cache in $RUNNER_TEMP/mono-ci-cache/pip, keyed on ci/ and project.toml.
+set -eu
+
+TORCH_INDEX=https://download.pytorch.org/whl/cpu
+TORCH_REQUIREMENTS="torch==2.14.1"
+EXTRA_REQUIREMENTS="pytest>=8.0 pillow>=10.0 numpy>=1.26"
+
+scratch="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+PIP_CACHE_DIR="$scratch/mono-ci-cache/pip"
+export PIP_CACHE_DIR
+export PIP_DISABLE_PIP_VERSION_CHECK=1
+export PIP_NO_INPUT=1
+
+mkdir -p "$PIP_CACHE_DIR"
+work="$(mktemp -d "$scratch/blindbox-draft-ci.XXXXXX")"
+
+python3 -m venv "$work/venv"
+python="$work/venv/bin/python"
+"$python" -m pip install --quiet --index-url "$TORCH_INDEX" $TORCH_REQUIREMENTS
+"$python" -m pip install --quiet $EXTRA_REQUIREMENTS
+
+if [ -n "${GITHUB_ENV:-}" ]; then
+  echo "BLINDBOX_PYTHON=$python" >> "$GITHUB_ENV"
+else
+  echo "BLINDBOX_PYTHON=$python"
+fi

@@ -1,0 +1,102 @@
+{
+  "schema": "comfyui.blindbox_draft.pool/v1",
+  "slot": "character",
+  "cards": [
+    {
+      "id": "ch_silver_bob_amber",
+      "prompt": "short choppy silver-white bob hair, sharp amber eyes, calm aloof expression, slender build",
+      "rarity": "N",
+      "axes": {"character_silhouette": "bob_cool"}
+    },
+    {
+      "id": "ch_jet_hime_crimson",
+      "prompt": "very long straight jet-black hair with blunt hime-cut bangs, deep crimson eyes, poised composed gaze",
+      "rarity": "N",
+      "axes": {"character_silhouette": "long_dark"}
+    },
+    {
+      "id": "ch_auburn_ponytail_green",
+      "prompt": "high tousled auburn ponytail with loose face-framing strands, bright emerald eyes, confident slight grin, athletic build",
+      "rarity": "N",
+      "axes": {"character_silhouette": "ponytail_warm"}
+    },
+    {
+      "id": "ch_cream_wavy_sky",
+      "prompt": "waist-length wavy cream-blonde hair, clear sky-blue eyes, gentle wistful expression",
+      "rarity": "N",
+      "axes": {"character_silhouette": "long_warm"}
+    },
+    {
+      "id": "ch_navy_wolfcut_gold",
+      "prompt": "layered midnight-blue wolf-cut hair, piercing golden eyes, subtle mole under left eye, cool guarded expression",
+      "rarity": "R",
+      "axes": {"character_silhouette": "wolfcut_cool"}
+    },
+    {
+      "id": "ch_crimson_braids_hazel",
+      "prompt": "thick crimson twin braids draped over shoulders, warm hazel eyes, round wire-frame glasses, focused expression",
+      "rarity": "R",
+      "axes": {"character_silhouette": "braids_warm"}
+    },
+    {
+      "id": "ch_ash_pixie_violet",
+      "prompt": "windswept ash-grey pixie cut, pale violet eyes, sharp jawline, quiet intense stare",
+      "rarity": "R",
+      "axes": {"character_silhouette": "pixie_cool"}
+    },
+    {
+      "id": "ch_chestnut_updo_brown",
+      "prompt": "loose messy chestnut hair pinned up with wooden hairstick, warm dark-brown eyes, relaxed serene smile",
+      "rarity": "R",
+      "axes": {"character_silhouette": "updo_warm"}
+    },
+    {
+      "id": "ch_teal_asymmetric_pink",
+      "prompt": "asymmetric dark-teal bob longer on one side, luminous rose-pink eyes, small silver ear cuff, playful smirk",
+      "rarity": "SR",
+      "axes": {"character_silhouette": "bob_vivid"}
+    },
+    {
+      "id": "ch_black_red_inner_wolf",
+      "prompt": "shaggy black wolf-cut hair with vivid scarlet inner highlights, sharp slate-grey eyes, defiant half-smile",
+      "rarity": "SR",
+      "axes": {"character_silhouette": "wolfcut_vivid"}
+    },
+    {
+      "id": "ch_platinum_twin_drill_ice",
+      "prompt": "voluminous platinum-white twin curls tied with black ribbons, pale ice-blue eyes, haughty composed gaze",
+      "rarity": "SR",
+      "axes": {"character_silhouette": "braids_cool"}
+    },
+    {
+      "id": "ch_copper_fluffy_freckles",
+      "prompt": "fluffy curly copper-orange shoulder-length hair, faint freckles across nose bridge, bright turquoise eyes, lively expression",
+      "rarity": "SR",
+      "axes": {"character_silhouette": "curly_warm"}
+    },
+    {
+      "id": "ch_lavender_long_braid_gold",
+      "prompt": "floor-sweeping pale lavender hair gathered into a single thick side braid, luminous pale-gold eyes, ethereal distant gaze",
+      "rarity": "SSR",
+      "axes": {"character_silhouette": "long_vivid"}
+    },
+    {
+      "id": "ch_split_bw_bob_amber",
+      "prompt": "striking half-white half-black split-dye bob hair, sharp golden-amber eyes, bold graphic eyeliner, enigmatic smile",
+      "rarity": "SSR",
+      "axes": {"character_silhouette": "bob_split"}
+    },
+    {
+      "id": "ch_obsidian_high_bun_jade",
+      "prompt": "sleek high obsidian chignon with long flowing side locks and silver hairpin, piercing jade-green eyes, noble stern poise",
+      "rarity": "SSR",
+      "axes": {"character_silhouette": "updo_dark"}
+    },
+    {
+      "id": "ch_sunlit_amber_mane_red",
+      "prompt": "wild sunlit honey-blonde layered long hair blowing dramatically, vivid vermilion eyes, fierce exhilarated grin",
+      "rarity": "SSR",
+      "axes": {"character_silhouette": "long_wild"}
+    }
+  ]
+}

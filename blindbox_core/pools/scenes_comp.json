@@ -1,0 +1,121 @@
+{
+  "schema": "comfyui.blindbox_draft.pool/v1",
+  "slot": "scene",
+  "cards": [
+    {
+      "id": "sc_rooftop_sunset_turnback",
+      "prompt": "three-quarter view, standing on school rooftop railing at sunset, looking back over shoulder, wind lifting hair, warm golden backlit clouds, distant city skyline",
+      "rarity": "N",
+      "axes": {"framing_camera": "three_quarter", "lighting_palette": "warm_golden_backlit", "pose_silhouette": "running_turnback"},
+      "tags": ["warm_sunset"]
+    },
+    {
+      "id": "sc_rainy_neon_umbrella",
+      "prompt": "full body shot, dynamic low angle, walking along rain-slicked neon alleyway at night, holding transparent umbrella, stepping over glowing puddle reflections, cool cyan and magenta neon lighting",
+      "rarity": "N",
+      "axes": {"framing_camera": "low_angle", "lighting_palette": "cold_neon_rain", "pose_silhouette": "umbrella_walk"},
+      "tags": ["neon_rain"]
+    },
+    {
+      "id": "sc_classroom_sunlit_desk",
+      "prompt": "medium bust portrait, seated on wooden desk beside tall classroom window, leaning forward resting chin on hand, warm afternoon sunbeams, floating dust motes",
+      "rarity": "N",
+      "axes": {"framing_camera": "bust_portrait", "lighting_palette": "sunlit_dappled", "pose_silhouette": "seated_curled"}
+    },
+    {
+      "id": "sc_coastal_tram_twilight",
+      "prompt": "side profile framing, leaning forehead against commuter tram window, twilight coastal town blurring past outside, soft violet dusk glow, melancholic bokeh",
+      "rarity": "N",
+      "axes": {"framing_camera": "three_quarter", "lighting_palette": "twilight_violet", "pose_silhouette": "leaning_window"}
+    },
+    {
+      "id": "sc_cafe_overcast_window",
+      "prompt": "eye-level medium shot, seated in quiet corner cafe booth, holding ceramic coffee cup, overcast rainy street visible through glass, muted cool-grey natural light",
+      "rarity": "N",
+      "axes": {"framing_camera": "bust_portrait", "lighting_palette": "overcast_muted", "pose_silhouette": "seated_curled"}
+    },
+    {
+      "id": "sc_greenhouse_dappled_full",
+      "prompt": "full body composition, standing amidst towering botanical glasshouse ferns and hanging vines, bright dappled sunlight filtering through glass roof, fresh airy high-key palette",
+      "rarity": "R",
+      "axes": {"framing_camera": "full_body", "lighting_palette": "high_key_pastel", "pose_silhouette": "relaxed_standing"},
+      "tags": ["pastel_color"]
+    },
+    {
+      "id": "sc_high_angle_stairwell",
+      "prompt": "steep high-angle shot looking down concrete spiral stairwell, hand trailing along metal banister, sharp diagonal shadow bars, dramatic chiaroscuro contrast",
+      "rarity": "R",
+      "axes": {"framing_camera": "high_angle", "lighting_palette": "chiaroscuro_spotlight", "pose_silhouette": "running_turnback"},
+      "tags": ["chiaroscuro_dark"]
+    },
+    {
+      "id": "sc_closeup_hand_light",
+      "prompt": "extreme close-up portrait, raising one hand to shield eyes from sharp diagonal window sunbeam, vivid catchlights in eyes, shallow depth of field",
+      "rarity": "R",
+      "axes": {"framing_camera": "extreme_closeup", "lighting_palette": "warm_golden_backlit", "pose_silhouette": "hand_gesture_focus"},
+      "tags": ["extreme_closeup", "warm_sunset"]
+    },
+    {
+      "id": "sc_wide_train_crossing_wind",
+      "prompt": "wide environmental shot, figure small in frame standing at coastal railway crossing as wind sweeps tall summer grass, towering cumulonimbus clouds, crisp bright daylight",
+      "rarity": "R",
+      "axes": {"framing_camera": "wide_environmental", "lighting_palette": "high_key_pastel", "pose_silhouette": "back_silhouette"}
+    },
+    {
+      "id": "sc_dutch_subway_sprint",
+      "prompt": "dramatic dutch-angle action shot, sprinting down tiled underground subway corridor, coat flaring wide behind, stark fluorescent overhead lights, motion blur background",
+      "rarity": "SR",
+      "axes": {"framing_camera": "dutch_dynamic", "lighting_palette": "cold_neon_rain", "pose_silhouette": "running_turnback"}
+    },
+    {
+      "id": "sc_spotlight_empty_stage",
+      "prompt": "wide low-angle shot on dark empty theater stage, single fierce overhead spotlight beam cutting through haze, dramatic silhouette rim light, deep ink shadows",
+      "rarity": "SR",
+      "axes": {"framing_camera": "low_angle", "lighting_palette": "chiaroscuro_spotlight", "pose_silhouette": "relaxed_standing"},
+      "tags": ["chiaroscuro_dark"]
+    },
+    {
+      "id": "sc_library_high_shelves",
+      "prompt": "high-angle three-quarter shot inside cavernous antique library, perched on wooden rolling ladder reaching for an upper shelf book, warm amber reading lamp glow",
+      "rarity": "SR",
+      "axes": {"framing_camera": "high_angle", "lighting_palette": "warm_golden_backlit", "pose_silhouette": "hand_gesture_focus"}
+    },
+    {
+      "id": "sc_snowy_shrine_back",
+      "prompt": "full body rear three-quarter view walking up snow-dusted stone torii steps at blue hour, paper lanterns glowing warm vermilion against cold indigo twilight",
+      "rarity": "SR",
+      "axes": {"framing_camera": "full_body", "lighting_palette": "twilight_violet", "pose_silhouette": "back_silhouette"}
+    },
+    {
+      "id": "sc_midair_rooftop_leap",
+      "prompt": "dynamic wide dutch-angle shot, leaping midair between sunlit concrete rooftops, hair and clothing streaming wildly, dizzying city street far below, crisp high-contrast sky",
+      "rarity": "SSR",
+      "axes": {"framing_camera": "dutch_dynamic", "lighting_palette": "duotone_graphic", "pose_silhouette": "midair_floating"}
+    },
+    {
+      "id": "sc_flooded_mirror_horizon",
+      "prompt": "vast wide environmental composition, standing barefoot on shallow mirror-still flooded plain reflecting an infinite crimson-violet twilight sky, solitary dramatic silhouette",
+      "rarity": "SSR",
+      "axes": {"framing_camera": "wide_environmental", "lighting_palette": "twilight_violet", "pose_silhouette": "relaxed_standing"}
+    },
+    {
+      "id": "sc_fisheye_convenience_night",
+      "prompt": "bold exaggerated wide-angle close perspective outside glowing convenience store glass at midnight, leaning close toward lens, crisp graphic color contrast",
+      "rarity": "SSR",
+      "axes": {"framing_camera": "extreme_closeup", "lighting_palette": "duotone_graphic", "pose_silhouette": "hand_gesture_focus"},
+      "tags": ["extreme_closeup"]
+    },
+    {
+      "id": "sc_cathedral_floating_pages",
+      "prompt": "dramatic upward low-angle composition inside ruined sunlit cathedral, suspended midair surrounded by swirling drifting paper pages, soaring shafts of dusty light",
+      "rarity": "SSR",
+      "axes": {"framing_camera": "low_angle", "lighting_palette": "sunlit_dappled", "pose_silhouette": "midair_floating"}
+    },
+    {
+      "id": "sc_foggy_pier_minimal",
+      "prompt": "minimalist wide shot on weathered wooden harbor pier dissolving into thick silver sea fog, overcast diffused pale light, quiet spacious negative space",
+      "rarity": "SR",
+      "axes": {"framing_camera": "wide_environmental", "lighting_palette": "overcast_muted", "pose_silhouette": "back_silhouette"}
+    }
+  ]
+}

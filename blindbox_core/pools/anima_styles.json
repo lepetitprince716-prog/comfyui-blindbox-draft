@@ -1,0 +1,148 @@
+{
+  "schema": "comfyui.blindbox_draft.pool/v1",
+  "slot": "style",
+  "cards": [
+    {
+      "id": "st_modern_cel_clean",
+      "prompt": "clean cel shading, crisp dark ink lineart, seasonal anime key visual, sharp highlight shapes",
+      "rarity": "N",
+      "axes": {"finish_family": "modern_cel"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_modern_cel_kpop_pop",
+      "prompt": "vibrant modern anime illustration, crisp colored lineart, bold graphic shadows, glossy rim highlights",
+      "rarity": "N",
+      "axes": {"finish_family": "modern_cel"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_thick_paint_gokan",
+      "prompt": "polished Japanese painterly anime illustration, soft layered brushwork, refined delicate facial rendering, subtle canvas tooth",
+      "rarity": "N",
+      "axes": {"finish_family": "thick_paint"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_thick_paint_impasto_light",
+      "prompt": "expressive painterly gouache anime illustration, tactile matte brushstrokes, luminous atmospheric color transitions",
+      "rarity": "R",
+      "axes": {"finish_family": "thick_paint"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_semi_real_cg",
+      "prompt": "semi-realistic 2.5D anime game key art, rich material rendering, physically plausible rim lighting, fine cloth texture",
+      "rarity": "N",
+      "axes": {"finish_family": "semi_real"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_semi_real_cinematic",
+      "prompt": "cinematic anime film still, soft lens halation, fine 35mm film grain, rich atmospheric depth, subtle chromatic edge",
+      "rarity": "R",
+      "axes": {"finish_family": "semi_real"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_retro_90s_ova",
+      "prompt": "1990s OVA anime cel aesthetic, hand-inked line weight variation, warm analog film grain, painted gouache background",
+      "rarity": "R",
+      "axes": {"finish_family": "retro_90s"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_retro_80s_citypop",
+      "prompt": "1980s retro anime illustration, airbrush specular highlights, crisp vintage ink outlines, nostalgic city-pop palette",
+      "rarity": "SR",
+      "axes": {"finish_family": "retro_90s"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_watercolor_wet",
+      "prompt": "delicate transparent watercolor anime illustration, wet-on-wet pigment blooms, cold-press paper texture, soft dissolved edges",
+      "rarity": "R",
+      "axes": {"finish_family": "watercolor"},
+      "conflicts": ["monochrome_bw", "neon_rain"]
+    },
+    {
+      "id": "st_watercolor_ghibli_warm",
+      "prompt": "warm hand-painted watercolor and poster color illustration, lush sunlit brushwork, gentle organic linework",
+      "rarity": "R",
+      "axes": {"finish_family": "watercolor"},
+      "conflicts": ["monochrome_bw", "chiaroscuro_dark"]
+    },
+    {
+      "id": "st_flat_poster_ba",
+      "prompt": "clean flat graphic anime poster art, crisp bold color blocks, minimal shading, sharp geometric design motifs",
+      "rarity": "R",
+      "axes": {"finish_family": "flat_poster"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_flat_poster_risograph",
+      "prompt": "risograph print anime poster, halftone dot grain, limited three-ink overprint palette, bold graphic shapes, off-white paper margin",
+      "rarity": "SR",
+      "axes": {"finish_family": "flat_poster"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_sketch_pencil_wash",
+      "prompt": "expressive graphite pencil sketch with selective pale watercolor accents, loose energetic construction lines, textured sketchbook paper",
+      "rarity": "SR",
+      "axes": {"finish_family": "sketch_manga"},
+      "conflicts": ["neon_rain"]
+    },
+    {
+      "id": "st_manga_bw_screentone",
+      "prompt": "high-contrast monochrome Japanese manga page, sharp G-pen ink lines, crisp screentone shading, dramatic black ink fills, greyscale",
+      "rarity": "SR",
+      "axes": {"finish_family": "sketch_manga"},
+      "tags": ["monochrome_bw"],
+      "conflicts": ["warm_sunset", "pastel_color", "neon_rain"]
+    },
+    {
+      "id": "st_ink_sumie_gold",
+      "prompt": "sumi-e black ink wash anime illustration, sweeping dry-brush strokes, stark negative white space, single vermilion accent",
+      "rarity": "SR",
+      "axes": {"finish_family": "ink_print"},
+      "conflicts": ["pastel_color", "neon_rain"]
+    },
+    {
+      "id": "st_ink_woodblock_nouveau",
+      "prompt": "decorative art nouveau and ukiyo-e inspired anime print, intricate ornamental ink contours, flat mineral pigments, gold leaf accents",
+      "rarity": "SSR",
+      "axes": {"finish_family": "ink_print"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_ssr_cyanotype_pop",
+      "prompt": "Prussian blue cyanotype monochrome illustration with a single vivid crimson focal accent, textured cotton rag paper, dramatic ink shadows",
+      "rarity": "SSR",
+      "axes": {"finish_family": "ink_print"},
+      "tags": ["duotone_limited"],
+      "conflicts": ["warm_sunset", "pastel_color"]
+    },
+    {
+      "id": "st_ssr_oil_knife_editorial",
+      "prompt": "bold palette-knife editorial oil illustration, angular faceted color planes, dramatic directional light, raw gallery-grade impasto edges",
+      "rarity": "SSR",
+      "axes": {"finish_family": "thick_paint"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_ssr_y2k_chrome_poster",
+      "prompt": "avant-garde Y2K editorial anime graphic art, stark high-contrast cel shapes, crisp editorial typography framing, iridescent metallic accents",
+      "rarity": "SSR",
+      "axes": {"finish_family": "flat_poster"},
+      "conflicts": ["monochrome_bw"]
+    },
+    {
+      "id": "st_ssr_charcoal_spot_color",
+      "prompt": "raw charcoal and ink editorial fashion sketch, bold smudge shadows, dramatic white chalk highlights, single electric-amber focal glow",
+      "rarity": "SSR",
+      "axes": {"finish_family": "sketch_manga"},
+      "conflicts": ["pastel_color"]
+    }
+  ]
+}

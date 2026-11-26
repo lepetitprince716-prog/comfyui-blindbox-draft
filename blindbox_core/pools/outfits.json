@@ -1,0 +1,96 @@
+{
+  "schema": "comfyui.blindbox_draft.pool/v1",
+  "slot": "outfit",
+  "cards": [
+    {
+      "id": "out_dark_sailor",
+      "prompt": "dark navy sailor uniform with crimson neckerchief, pleated skirt, knee-high socks",
+      "rarity": "N",
+      "axes": {"outfit_macro": "school_uniform"}
+    },
+    {
+      "id": "out_trench_coat",
+      "prompt": "long tailored camel trench coat over black turtleneck, belted waist, leather boots",
+      "rarity": "N",
+      "axes": {"outfit_macro": "tailored_coat"}
+    },
+    {
+      "id": "out_oversized_knit",
+      "prompt": "oversized cream cable-knit cardigan, dark pleated midi skirt, plaid wool scarf",
+      "rarity": "N",
+      "axes": {"outfit_macro": "casual_knit"}
+    },
+    {
+      "id": "out_street_bomber",
+      "prompt": "cropped olive bomber jacket, graphic white tee, wide charcoal cargo trousers, chunky sneakers",
+      "rarity": "N",
+      "axes": {"outfit_macro": "layered_streetwear"}
+    },
+    {
+      "id": "out_yellow_raincoat",
+      "prompt": "translucent mustard-yellow hooded raincoat over striped shirt, dark shorts, rain boots",
+      "rarity": "R",
+      "axes": {"outfit_macro": "weather_shell"}
+    },
+    {
+      "id": "out_ivory_blouse_corset",
+      "prompt": "billowing ivory ruffled blouse with dark structured waist corset and sweeping asymmetric long skirt",
+      "rarity": "R",
+      "axes": {"outfit_macro": "flowing_dress"}
+    },
+    {
+      "id": "out_techwear_shell",
+      "prompt": "matte black technical shell jacket with utility straps and reflective trim, high collar, fingerless gloves",
+      "rarity": "R",
+      "axes": {"outfit_macro": "techwear_utility"}
+    },
+    {
+      "id": "out_modern_haori",
+      "prompt": "modernized indigo haori jacket with crisp crane embroidery worn over sleek black pleated hakama",
+      "rarity": "R",
+      "axes": {"outfit_macro": "traditional_modern"}
+    },
+    {
+      "id": "out_tailored_vest_tie",
+      "prompt": "sharp charcoal pinstripe waistcoat, crisp white dress shirt with loosened burgundy tie, rolled sleeves",
+      "rarity": "R",
+      "axes": {"outfit_macro": "tailored_formal"}
+    },
+    {
+      "id": "out_windswept_cloak",
+      "prompt": "weathered deep-emerald hooded travel cloak with brass clasp over layered linen tunic and leather belt",
+      "rarity": "SR",
+      "axes": {"outfit_macro": "fantasy_cloak"}
+    },
+    {
+      "id": "out_gothic_velvet_coat",
+      "prompt": "structured black velvet tailcoat with silver filigree buttons, lace cravat, layered dark tulle hem",
+      "rarity": "SR",
+      "axes": {"outfit_macro": "gothic_tailored"}
+    },
+    {
+      "id": "out_racing_cyber_jacket",
+      "prompt": "bold crimson-and-white cropped moto racing jacket with bold graphic patches, sleek black fitted pants",
+      "rarity": "SR",
+      "axes": {"outfit_macro": "layered_streetwear"}
+    },
+    {
+      "id": "out_porcelain_silk_gown",
+      "prompt": "flowing translucent pale-celadon silk dress with layered ribbons and delicate gold embroidery",
+      "rarity": "SSR",
+      "axes": {"outfit_macro": "flowing_dress"}
+    },
+    {
+      "id": "out_avant_architectural_coat",
+      "prompt": "sculptural oversized monochrome wool cape-coat with stark geometric lapels and single scarlet sash",
+      "rarity": "SSR",
+      "axes": {"outfit_macro": "tailored_coat"}
+    },
+    {
+      "id": "out_ornate_shrine_modern",
+      "prompt": "reimagined vermilion-and-ivory ceremonial kimono sleeves layered with dark pleated streetwear belt and boots",
+      "rarity": "SSR",
+      "axes": {"outfit_macro": "traditional_modern"}
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comfyui-blindbox-draft"
+version = "0.1.0"
+description = "Local Midjourney-style Blind-Box Draft Mode for ComfyUI (Anima multi-prompt micro-batching, 0-100 single-knob divergence, multi-role LoRA co-grouping, progressive 32-tile UI preview wall, and Strict/Creative dual-intent Enhance)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.comfy]
+PublisherId = "kefallrain"
+DisplayName = "ComfyUI Blind-Box Draft Mode"
+Icon = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --import-mode=importlib"

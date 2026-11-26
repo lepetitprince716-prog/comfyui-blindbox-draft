@@ -1,0 +1,10 @@
+{
+  "schema": "comfyui.blindbox_draft.conflicts/v1",
+  "forbidden_tag_pairs": [
+    ["monochrome_bw", "warm_sunset"],
+    ["monochrome_bw", "neon_rain"],
+    ["monochrome_bw", "pastel_color"],
+    ["duotone_limited", "pastel_color"],
+    ["duotone_limited", "warm_sunset"]
+  ]
+}

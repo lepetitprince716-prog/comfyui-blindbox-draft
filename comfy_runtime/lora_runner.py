@@ -1,6 +1,6 @@
 """Working-set host-RAM LoRA cache and safe non-mutating mount/unmount runner.
 
-Gate 1 invariants:
+Runtime invariants:
 - Dynamic host-RAM cache sized to max(24, len(unique_loras)) bounded by a RAM budget
   so 8-16 LoRA groups never thrash disk on repeated runs.
 - Frozen base (UNET + optional Turbo + all Locked LoRAs) is mounted once.

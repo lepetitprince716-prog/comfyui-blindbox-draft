@@ -40,7 +40,7 @@ logger = logging.getLogger("comfyui_blindbox_draft.anima_batch")
 
 
 class DraftBackendAdapter(Protocol):
-    """Seam allowing future Phase 4 backends (e.g. MOSS-Image OPD) cleanly."""
+    """Protocol seam allowing additional model backends (e.g. MOSS-Image) cleanly."""
 
     name: str
     supports_multiprompt_batch: bool
@@ -299,7 +299,7 @@ def execute_blindbox_draft(
     import numpy as np
     import torch
 
-    # Gate 1 mandatory preflight assertion BEFORE touching GPU memory
+    # Mandatory preflight assertion before touching GPU memory
     validate_deck_preflight(deck)
     if wall_decode_mode not in ("auto_fast_wall", "fast_latent_wall", "full_vae_each_batch"):
         raise ValueError(f"Unknown wall_decode_mode: {wall_decode_mode!r}")

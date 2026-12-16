@@ -1,4 +1,4 @@
-"""Anima prompt tag hygiene enforcement (per docs/anima_line/PROMPT_TAG_RULES.md).
+"""Anima prompt tag hygiene enforcement.
 
 Rules enforced:
 1. Zero quality/score boilerplate tags (masterpiece, best quality, score_9, etc.).

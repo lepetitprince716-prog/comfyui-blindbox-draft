@@ -1,6 +1,6 @@
 """Progressive Wan21 latent preview streaming and atomic per-batch run persistence.
 
-Gate 1 B1 fix:
+Atomic persistence guarantees:
 - Creates temp/blindbox/<run_id>/manifest.json at run start.
 - After EVERY completed micro-batch, atomically saves card_<slot:02d>.png,
   latent_<slot:02d>.pt (fp16), and updates manifest.json via os.replace.

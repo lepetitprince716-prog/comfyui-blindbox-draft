@@ -10,7 +10,7 @@ slot locks + an optional multi-role LoRA rack into a 4..32 card box with:
 - Anti-collapse budget transfer when a slot (especially Style) is locked.
 - Co-grouped multi-role LoRA scheduling with visually interleaved wall slots
   and automatic weight-budget normalization.
-- Mandatory preflight invariant validator (Gate 1 hard constraint).
+- Mandatory preflight invariant validator before any GPU work.
 """
 
 from __future__ import annotations
@@ -273,7 +273,7 @@ def _plan_lora_groups(
 ) -> tuple[tuple[MountedLoRA, ...], list[tuple[str, tuple[MountedLoRA, ...], str]], list[str]]:
     """Resolve frozen base LoRAs and per-group dynamic LoRA stacks.
 
-    Enforces Gate 1 preflight guard: if a role is configured as blindbox_auto
+    Enforces a strict preflight guard: if a role is configured as blindbox_auto
     and style_source uses LoRAs, an empty post-guard pool fails loudly rather
     than silently degrading to identical outputs.
     """
@@ -498,7 +498,7 @@ def _plan_lora_groups(
 
 
 def validate_deck_preflight(deck: DraftDeck) -> None:
-    """Gate 1 hard preflight invariant assertion before any GPU work."""
+    """Strict preflight invariant assertion before any GPU work."""
     if deck.count <= 0:
         raise DealerPreflightError("Deck count must be > 0.")
     if len(deck.cards) != deck.count:

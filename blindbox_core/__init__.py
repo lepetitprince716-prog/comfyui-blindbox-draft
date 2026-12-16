@@ -18,6 +18,8 @@ from .schema import (
 )
 from .prompt_hygiene import sanitize_anima_prompt, sanitize_anima_tag, validate_anima_prompt
 from .lora_scanner import (
+    fingerprint_curated_rack_json,
+    fingerprint_lora_folder,
     inspect_safetensors_header,
     load_curated_rack_json,
     normalize_lora_stack,
@@ -48,6 +50,8 @@ __all__ = [
     "VocabCard",
     "deal_box",
     "decode_dna_token",
+    "fingerprint_curated_rack_json",
+    "fingerprint_lora_folder",
     "inspect_safetensors_header",
     "load_curated_rack_json",
     "load_vocab_pools",

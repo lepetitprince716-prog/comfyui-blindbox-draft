@@ -18,11 +18,14 @@ if str(PKG_ROOT) not in sys.path:
 from blindbox_core import (
     LoRASlotSpec,
     MountedLoRA,
+    fingerprint_curated_rack_json,
+    fingerprint_lora_folder,
     inspect_safetensors_header,
     load_curated_rack_json,
     normalize_lora_stack,
     scan_lora_folder,
 )
+from blindbox_core import lora_scanner as lora_scanner_mod
 
 
 def _write_fake_safetensors(path: Path, header: dict) -> None:
@@ -126,7 +129,7 @@ def test_weight_budget_governor_caps_and_floors():
 
 
 def test_fail_closed_unknown_blocks_and_curated_header_fallback(tmp_path: Path):
-    """Gate 2 B1 regression: blocks=None MUST be rejected under expected_blocks=28;
+    """Regression: blocks=None must be rejected under expected_blocks=28;
     when loras_root is supplied, curated rows fall back to safetensors header inspection."""
     st_dir = tmp_path / "Anima" / "style"
     st_dir.mkdir(parents=True)
@@ -307,3 +310,229 @@ def test_curated_index_fail_closed_without_blocks_and_sfw_filter(tmp_path: Path)
     for role, entries in rack.pools.items():
         for ent in entries:
             assert ent.rating == "sfw", f"Leaked non-SFW entry in {role}: {ent}"
+
+
+def test_fingerprint_lora_folder_matches_scan_and_opens_zero_files(tmp_path: Path, monkeypatch):
+    """fingerprint_lora_folder must match scan_lora_folder().fingerprint bit-for-bit with 0 file opens."""
+    # 1. Missing / empty target returns "missing"
+    missing_root = tmp_path / "does_not_exist"
+    assert fingerprint_lora_folder(missing_root, subfolder="Anima") == "missing"
+    assert scan_lora_folder(missing_root, subfolder="Anima").fingerprint == "missing"
+
+    # 2. Multi-root with SKIP_DIRS, case-insensitive duplicate, and sidecar .metadata.json
+    root_a = tmp_path / "root_a"
+    root_b = tmp_path / "root_b"
+    hdr28 = {"lora_unet_blocks_27_q.lora_up.weight": {"dtype": "BF16", "shape": [1, 1], "data_offsets": [0, 0]}}
+
+    _write_fake_safetensors(root_a / "Anima" / "style" / "Alpha.safetensors", hdr28)
+    meta_a = root_a / "Anima" / "style" / "Alpha.metadata.json"
+    meta_a.write_text(json.dumps({"model_name": "Alpha", "preview_nsfw_level": 1}), encoding="utf-8")
+
+    # Ignored because inside SKIP_DIRS
+    _write_fake_safetensors(root_a / "Anima" / "turbo" / "skip_me.safetensors", hdr28)
+
+    # Duplicate relative path in second root (differing only in case) -> deduped
+    _write_fake_safetensors(root_b / "Anima" / "style" / "alpha.safetensors", hdr28)
+    # Unique file in second root
+    _write_fake_safetensors(root_b / "Anima" / "character" / "Beta.safetensors", hdr28)
+
+    roots = [root_a, root_b]
+    rack = scan_lora_folder(
+        roots,
+        subfolder="Anima",
+        rating_filter="sfw_only",
+        expected_blocks=28,
+        include_filter="alpha",
+        exclude_filter="bad",
+    )
+
+    # Guard against any Path.open or json.loads during fingerprint_lora_folder
+    def _fail_open(self, *args, **kwargs):
+        raise AssertionError(f"fingerprint_lora_folder must not open files: {self}")
+
+    def _fail_json_loads(*args, **kwargs):
+        raise AssertionError("fingerprint_lora_folder must not call json.loads")
+
+    monkeypatch.setattr(Path, "open", _fail_open)
+    monkeypatch.setattr(lora_scanner_mod.json, "loads", _fail_json_loads)
+
+    fp = fingerprint_lora_folder(
+        roots,
+        subfolder="Anima",
+        rating_filter="sfw_only",
+        expected_blocks=28,
+        include_filter="alpha",
+        exclude_filter="bad",
+    )
+    assert fp == rack.fingerprint
+
+    # Restore open/json.loads, mutate .metadata.json in place, and re-verify parity
+    monkeypatch.undo()
+    meta_a.write_text(
+        json.dumps({"model_name": "Alpha Updated", "preview_nsfw_level": 1, "trainedWords": ["@v2"]}),
+        encoding="utf-8",
+    )
+    future_t = time.time() + 60
+    os.utime(meta_a, (future_t, future_t))
+
+    fp_after = fingerprint_lora_folder(
+        roots,
+        subfolder="Anima",
+        rating_filter="sfw_only",
+        expected_blocks=28,
+        include_filter="alpha",
+        exclude_filter="bad",
+    )
+    rack_after = scan_lora_folder(
+        roots,
+        subfolder="Anima",
+        rating_filter="sfw_only",
+        expected_blocks=28,
+        include_filter="alpha",
+        exclude_filter="bad",
+    )
+    assert fp_after != fp
+    assert fp_after == rack_after.fingerprint
+
+
+def test_fingerprint_curated_rack_json_opens_no_safetensors_and_tracks_disk_mutations(tmp_path: Path, monkeypatch):
+    """fingerprint_curated_rack_json must never open .safetensors and must invalidate on disk edits."""
+    st_dir = tmp_path / "Anima" / "style"
+    hdr28 = {"lora_unet_blocks_27_q.lora_up.weight": {"dtype": "BF16", "shape": [1, 1], "data_offsets": [0, 0]}}
+    hdr40 = {"lora_unet_blocks_39_q.lora_up.weight": {"dtype": "BF16", "shape": [1, 1], "data_offsets": [0, 0]}}
+    sf = st_dir / "curated_a.safetensors"
+    _write_fake_safetensors(sf, hdr28)
+
+    payload = {
+        "loras": [
+            {
+                "file": "Anima\\style\\curated_a.safetensors",
+                "name": "Curated A",
+                "base_model": "Anima",
+                "role": "style",
+                "content_rating": "sfw",
+                "blocks": 28,
+            },
+            {
+                "file": "Anima\\style\\missing_b.safetensors",
+                "name": "Missing B",
+                "base_model": "Anima",
+                "role": "style",
+                "content_rating": "sfw",
+                "blocks": 28,
+            },
+        ]
+    }
+    json_path = tmp_path / "rack.json"
+    json_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    # Without loras_root, fingerprint matches load_curated_rack_json identically
+    assert fingerprint_curated_rack_json(json_path) == load_curated_rack_json(json_path).fingerprint
+
+    real_open = Path.open
+
+    def _guarded_open(self, *args, **kwargs):
+        if self.suffix == ".safetensors":
+            raise AssertionError(f"fingerprint_curated_rack_json must not open safetensors: {self}")
+        return real_open(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", _guarded_open)
+    fp1 = fingerprint_curated_rack_json(json_path, loras_root=tmp_path)
+    assert len(fp1) == 16
+
+    # Overwrite curated_a.safetensors with 40-block header + bumped mtime -> fingerprint changes
+    monkeypatch.undo()
+    _write_fake_safetensors(sf, hdr40)
+    future_t = time.time() + 90
+    os.utime(sf, (future_t, future_t))
+
+    monkeypatch.setattr(Path, "open", _guarded_open)
+    fp2 = fingerprint_curated_rack_json(json_path, loras_root=tmp_path)
+    assert fp2 != fp1
+
+
+def test_header_cache_hits_invalidation_error_retry_and_lru_eviction(tmp_path: Path, monkeypatch):
+    """Verify stat-keyed header cache hits, invalidation on mtime/size change, no error caching, and LRU eviction."""
+    lora_scanner_mod._clear_header_cache()
+    hdr28 = {"lora_unet_blocks_27_q.lora_up.weight": {"dtype": "BF16", "shape": [1, 1], "data_offsets": [0, 0]}}
+    hdr40 = {"lora_unet_blocks_39_q.lora_up.weight": {"dtype": "BF16", "shape": [1, 1], "data_offsets": [0, 0]}}
+
+    style_dir = tmp_path / "Anima" / "style"
+    f_a = style_dir / "a.safetensors"
+    f_b = style_dir / "b.safetensors"
+    f_c = style_dir / "c.safetensors"
+    for f in (f_a, f_b, f_c):
+        _write_fake_safetensors(f, hdr28)
+        f.with_suffix(".metadata.json").write_text(
+            json.dumps({"model_name": f.stem, "preview_nsfw_level": 1}),
+            encoding="utf-8",
+        )
+
+    calls: list[str] = []
+    real_inspect = lora_scanner_mod.inspect_safetensors_header
+
+    def _counting_inspect(path: Path):
+        calls.append(path.name)
+        return real_inspect(path)
+
+    monkeypatch.setattr(lora_scanner_mod, "inspect_safetensors_header", _counting_inspect)
+
+    # First scan parses all 3 files; second scan hits cache 100%
+    rack1 = scan_lora_folder(tmp_path, subfolder="Anima", expected_blocks=28)
+    assert len(rack1.pools["style"]) == 3
+    assert len(calls) == 3
+
+    calls.clear()
+    rack2 = scan_lora_folder(tmp_path, subfolder="Anima", expected_blocks=28)
+    assert len(rack2.pools["style"]) == 3
+    assert calls == []
+
+    # Mutate ONLY f_a to 40-block + bump mtime -> only f_a is re-parsed and rejected
+    _write_fake_safetensors(f_a, hdr40)
+    future_t = time.time() + 120
+    os.utime(f_a, (future_t, future_t))
+    rack3 = scan_lora_folder(tmp_path, subfolder="Anima", expected_blocks=28)
+    assert calls == ["a.safetensors"]
+    assert len(rack3.pools["style"]) == 2
+    assert rack3.exclusion_stats["excluded_block_mismatch"] == 1
+
+    # Corrupt file errors are NOT cached: fixing the file allows immediate re-parse
+    lora_scanner_mod._clear_header_cache()
+    calls.clear()
+    corrupt = style_dir / "corrupt.safetensors"
+    corrupt.write_bytes(b"bad")
+    st_corrupt = corrupt.stat()
+    with pytest.raises(ValueError):
+        lora_scanner_mod._inspect_safetensors_header_cached(corrupt, st_corrupt.st_size, st_corrupt.st_mtime_ns)
+    assert len(lora_scanner_mod._HEADER_CACHE) == 0
+
+    # Even with same cache key args, retrying calls inspect again (error wasn't cached)
+    _write_fake_safetensors(corrupt, hdr28)
+    st_fixed = corrupt.stat()
+    blocks, fam, _ = lora_scanner_mod._inspect_safetensors_header_cached(corrupt, st_fixed.st_size, st_fixed.st_mtime_ns)
+    assert blocks == 28
+    assert fam == "lora"
+
+    # Bounded LRU eviction: cap=2, insert A, B, touch A, insert C -> B evicted, A & C remain
+    lora_scanner_mod._clear_header_cache()
+    monkeypatch.setattr(lora_scanner_mod, "_HEADER_CACHE_MAX_ENTRIES", 2)
+    calls.clear()
+
+    sa, sb, sc = f_a.stat(), f_b.stat(), f_c.stat()
+    lora_scanner_mod._inspect_safetensors_header_cached(f_a, sa.st_size, sa.st_mtime_ns)
+    lora_scanner_mod._inspect_safetensors_header_cached(f_b, sb.st_size, sb.st_mtime_ns)
+    # Touch f_a so f_b becomes least-recently-used
+    lora_scanner_mod._inspect_safetensors_header_cached(f_a, sa.st_size, sa.st_mtime_ns)
+    # Insert f_c -> evicts f_b
+    lora_scanner_mod._inspect_safetensors_header_cached(f_c, sc.st_size, sc.st_mtime_ns)
+    assert len(lora_scanner_mod._HEADER_CACHE) == 2
+    assert calls == ["a.safetensors", "b.safetensors", "c.safetensors"]
+
+    calls.clear()
+    # A and C are still cached (0 parses); B was evicted (1 parse)
+    lora_scanner_mod._inspect_safetensors_header_cached(f_a, sa.st_size, sa.st_mtime_ns)
+    lora_scanner_mod._inspect_safetensors_header_cached(f_c, sc.st_size, sc.st_mtime_ns)
+    assert calls == []
+    lora_scanner_mod._inspect_safetensors_header_cached(f_b, sb.st_size, sb.st_mtime_ns)
+    assert calls == ["b.safetensors"]
+

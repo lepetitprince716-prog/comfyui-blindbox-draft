@@ -2,7 +2,7 @@
 
 Supports:
 - Both live DRAFT_BUNDLE input AND post-abort run_id_fallback manifest loading
-  from temp/blindbox/<run_id>/manifest.json (Gate 1 B1 fix).
+  from temp/blindbox/<run_id>/manifest.json.
 - Strict Faithful Restore (Turbo ~1.6s or Quality CFG 4.5 ~6.5s) keeping exact
   pose, face, hair, and layout.
 - Creative Re-Imagine (higher denoise, 1..4 full-res variations, optional style

@@ -1,4 +1,4 @@
-"""Unit tests for Phase 2 runtime persistence, LoRA cache, Enhance index parser, and Nodes 1-2."""
+"""Unit tests for runtime persistence, LoRA cache, Enhance index parser, and core nodes."""
 
 from __future__ import annotations
 
@@ -426,4 +426,195 @@ def test_enhance_samples_all_variations_before_vae_decode(tmp_path: Path, monkey
     )
     assert tuple(imgs2.shape) == (1, 64, 64, 3)
     assert events == ["decode", "encode", "sample", "decode"]
+
+
+def test_blindbox_lora_rack_is_changed_zero_opens_and_cache_invalidation(tmp_path: Path, monkeypatch):
+    """BlindBoxLoRARack.IS_CHANGED opens 0 .safetensors files; build_rack uses and invalidates header cache."""
+    import os
+    import struct
+    import time
+
+    from comfyui_blindbox_draft import nodes as nodes_mod
+    from comfyui_blindbox_draft.blindbox_core import lora_scanner as scanner_mod
+
+    def _write_sf(path: Path, header: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = json.dumps(header).encode("utf-8")
+        path.write_bytes(struct.pack("<Q", len(raw)) + raw)
+
+    hdr28 = {"lora_unet_blocks_27_q.lora_up.weight": {"dtype": "BF16", "shape": [1, 1], "data_offsets": [0, 0]}}
+    hdr40 = {"lora_unet_blocks_39_q.lora_up.weight": {"dtype": "BF16", "shape": [1, 1], "data_offsets": [0, 0]}}
+
+    style_dir = tmp_path / "Anima" / "style"
+    sf1 = style_dir / "style_one.safetensors"
+    sf2 = style_dir / "style_two.safetensors"
+    for sf in (sf1, sf2):
+        _write_sf(sf, hdr28)
+        sf.with_suffix(".metadata.json").write_text(
+            json.dumps({"model_name": sf.stem, "preview_nsfw_level": 1}),
+            encoding="utf-8",
+        )
+
+    curated_json = tmp_path / "curated.json"
+    curated_json.write_text(
+        json.dumps(
+            {
+                "loras": [
+                    {
+                        "file": "Anima\\style\\style_one.safetensors",
+                        "name": "Style One",
+                        "base_model": "Anima",
+                        "role": "style",
+                        "content_rating": "sfw",
+                        "blocks": 28,
+                    },
+                    {
+                        "file": "Anima\\style\\style_two.safetensors",
+                        "name": "Style Two",
+                        "base_model": "Anima",
+                        "role": "style",
+                        "content_rating": "sfw",
+                        "blocks": 28,
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    scanner_mod._clear_header_cache()
+    monkeypatch.setattr(nodes_mod, "_default_loras_roots", lambda: [tmp_path])
+
+    # 1) Block all .safetensors opens & inspect_safetensors_header during IS_CHANGED
+    real_open = Path.open
+    opened_sf: list[str] = []
+
+    def _blocking_open(self, *args, **kwargs):
+        if self.suffix == ".safetensors":
+            opened_sf.append(self.name)
+            raise AssertionError(f"IS_CHANGED must not open safetensors: {self}")
+        return real_open(self, *args, **kwargs)
+
+    def _blocking_inspect(path: Path):
+        raise AssertionError(f"IS_CHANGED must not call inspect_safetensors_header: {path}")
+
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "open", _blocking_open)
+        mp.setattr(scanner_mod, "inspect_safetensors_header", _blocking_inspect)
+
+        fp_folder = BlindBoxLoRARack.IS_CHANGED(
+            rack_source="folder_autoscan",
+            root_folder="Anima",
+            rating_filter="sfw_only",
+            expected_blocks=28,
+        )
+        assert fp_folder != "error" and len(fp_folder) == 16
+
+        fp_curated = BlindBoxLoRARack.IS_CHANGED(
+            rack_source="curated_json",
+            root_folder="Anima",
+            rating_filter="sfw_only",
+            expected_blocks=28,
+            custom_rack_json=str(curated_json),
+        )
+        assert fp_curated != "error" and len(fp_curated) == 16
+
+        # folder_autoscan with non-empty custom_rack_json must take curated_json path (matching _load)
+        fp_override = BlindBoxLoRARack.IS_CHANGED(
+            rack_source="folder_autoscan",
+            root_folder="Anima",
+            rating_filter="sfw_only",
+            expected_blocks=28,
+            custom_rack_json=str(curated_json),
+        )
+        assert fp_override == fp_curated
+
+        # Empty custom_rack_json in curated_json mode still returns "error"
+        assert (
+            BlindBoxLoRARack.IS_CHANGED(
+                rack_source="curated_json",
+                custom_rack_json="   ",
+            )
+            == "error"
+        )
+        assert opened_sf == []
+
+    # 2) Consecutive build_rack() calls hit the header cache
+    inspect_calls: list[str] = []
+    real_inspect = scanner_mod.inspect_safetensors_header
+
+    def _counting_inspect(path: Path):
+        inspect_calls.append(path.name)
+        return real_inspect(path)
+
+    monkeypatch.setattr(scanner_mod, "inspect_safetensors_header", _counting_inspect)
+
+    node = BlindBoxLoRARack()
+    build_kwargs = dict(
+        rack_source="folder_autoscan",
+        root_folder="Anima",
+        rating_filter="sfw_only",
+        expected_blocks=28,
+        style_lora_mode="blindbox_auto",
+        locked_style_lora="none",
+        locked_style_strength=0.70,
+        character_lora_mode="off",
+        locked_char_lora="none",
+        locked_char_strength=0.80,
+        concept_lora_mode="off",
+        locked_concept_lora="none",
+        locked_concept_strength=0.70,
+        outfit_lora_mode="off",
+        locked_outfit_lora="none",
+        locked_outfit_strength=0.75,
+    )
+    rack1, _ = node.build_rack(**build_kwargs)
+    assert rack1.fingerprint == fp_folder
+    assert len(rack1.pools["style"]) == 2
+    assert sorted(inspect_calls) == ["style_one.safetensors", "style_two.safetensors"]
+
+    inspect_calls.clear()
+    rack2, _ = node.build_rack(**build_kwargs)
+    assert rack2.fingerprint == fp_folder
+    assert len(rack2.pools["style"]) == 2
+    assert inspect_calls == []
+
+    # 3) Overwrite style_one.safetensors in place with 40-block header + bumped mtime
+    _write_sf(sf1, hdr40)
+    future_t = time.time() + 120
+    os.utime(sf1, (future_t, future_t))
+
+    fp_folder_after = BlindBoxLoRARack.IS_CHANGED(
+        rack_source="folder_autoscan",
+        root_folder="Anima",
+        rating_filter="sfw_only",
+        expected_blocks=28,
+    )
+    assert fp_folder_after != fp_folder
+
+    fp_curated_after = BlindBoxLoRARack.IS_CHANGED(
+        rack_source="curated_json",
+        root_folder="Anima",
+        rating_filter="sfw_only",
+        expected_blocks=28,
+        custom_rack_json=str(curated_json),
+    )
+    assert fp_curated_after != fp_curated
+
+    # Incremental rebuild re-parses ONLY style_one.safetensors and rejects it via 28-block guard
+    inspect_calls.clear()
+    rack3, _ = node.build_rack(**build_kwargs)
+    assert inspect_calls == ["style_one.safetensors"]
+    assert [e.name for e in rack3.pools["style"]] == ["style_two"]
+    assert rack3.exclusion_stats["excluded_block_mismatch"] == 1
+
+    # Curated mode build_rack also sees the updated 40-block entry from cache and rejects it
+    inspect_calls.clear()
+    rack_curated, _ = node.build_rack(
+        **{**build_kwargs, "rack_source": "curated_json", "custom_rack_json": str(curated_json)}
+    )
+    assert inspect_calls == []
+    assert [e.name for e in rack_curated.pools["style"]] == ["Style Two"]
+    assert rack_curated.exclusion_stats["excluded_block_mismatch"] == 1
+
 

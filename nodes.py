@@ -7,7 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from .blindbox_core.dealer import deal_box, validate_deck_preflight
-from .blindbox_core.lora_scanner import load_curated_rack_json, scan_lora_folder
+from .blindbox_core.lora_scanner import (
+    fingerprint_curated_rack_json,
+    fingerprint_lora_folder,
+    load_curated_rack_json,
+    scan_lora_folder,
+)
 from .blindbox_core.schema import LoRARack, LoRASlotSpec, SlotLocks
 
 from .comfy_runtime.anima_batch import execute_blindbox_draft
@@ -184,37 +189,42 @@ class BlindBoxLoRARack:
 
     @classmethod
     def IS_CHANGED(cls, **kwargs: Any) -> str:
-        # Digest safetensors + adjacent .metadata.json mtimes / curated JSON mtime so
-        # in-place metadata edits invalidate ComfyUI's cache immediately (Gate 1 B6).
+        # Digest safetensors + adjacent .metadata.json mtimes / curated JSON mtime via
+        # stat-only fingerprinting so queue validation never opens .safetensors files.
         try:
-            inst = cls()
-            specs = cls._assemble_specs(
-                kwargs.get("style_lora_mode", "blindbox_auto"),
-                kwargs.get("locked_style_lora", "none"),
-                kwargs.get("locked_style_strength", 0.70),
-                kwargs.get("character_lora_mode", "off"),
-                kwargs.get("locked_char_lora", "none"),
-                kwargs.get("locked_char_strength", 0.80),
-                kwargs.get("locked_char_triggers", ""),
-                kwargs.get("concept_lora_mode", "blindbox_auto"),
-                kwargs.get("locked_concept_lora", "none"),
-                kwargs.get("locked_concept_strength", 0.70),
-                kwargs.get("outfit_lora_mode", "off"),
-                kwargs.get("locked_outfit_lora", "none"),
-                kwargs.get("locked_outfit_strength", 0.75),
+            rack_source = kwargs.get("rack_source", "folder_autoscan")
+            root_folder = kwargs.get("root_folder", "Anima")
+            rating_filter = kwargs.get("rating_filter", "sfw_only")
+            expected_blocks = int(kwargs.get("expected_blocks", 28))
+            custom_rack_json = kwargs.get("custom_rack_json", "")
+            include_filter = kwargs.get("include_filter", "")
+            exclude_filter = kwargs.get("exclude_filter", "")
+            base_model_filter = kwargs.get("base_model_filter", "anima")
+            loras_roots = _default_loras_roots()
+
+            if rack_source == "curated_json" or (custom_rack_json and custom_rack_json.strip()):
+                if not custom_rack_json or not custom_rack_json.strip():
+                    raise ValueError(
+                        "rack_source='curated_json' requires a non-empty custom_rack_json path or JSON string."
+                    )
+                return fingerprint_curated_rack_json(
+                    custom_rack_json.strip(),
+                    base_model_filter=base_model_filter,
+                    rating_filter=rating_filter,
+                    expected_blocks=expected_blocks,
+                    include_filter=include_filter,
+                    exclude_filter=exclude_filter,
+                    loras_root=loras_roots,
+                )
+
+            return fingerprint_lora_folder(
+                loras_roots or Path("."),
+                subfolder=root_folder.strip(),
+                rating_filter=rating_filter,
+                expected_blocks=expected_blocks,
+                include_filter=include_filter,
+                exclude_filter=exclude_filter,
             )
-            rack = inst._load(
-                rack_source=kwargs.get("rack_source", "folder_autoscan"),
-                root_folder=kwargs.get("root_folder", "Anima"),
-                rating_filter=kwargs.get("rating_filter", "sfw_only"),
-                expected_blocks=int(kwargs.get("expected_blocks", 28)),
-                role_specs=specs,
-                custom_rack_json=kwargs.get("custom_rack_json", ""),
-                include_filter=kwargs.get("include_filter", ""),
-                exclude_filter=kwargs.get("exclude_filter", ""),
-                base_model_filter=kwargs.get("base_model_filter", "anima"),
-            )
-            return rack.fingerprint
         except Exception:
             return "error"
 

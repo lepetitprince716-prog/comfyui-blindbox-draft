@@ -29,7 +29,7 @@ def _make_ui_workflow(nodes_spec: list[dict], links_spec: list[list], title: str
 
 
 def build_workflow_01() -> tuple[dict, dict]:
-    """Workflow 01: Full 32-Card Anima Blind-Box Draft + Dual-Intent Enhance (public zero-private-path)."""
+    """Workflow 01: Full 32-Card Anima Blind-Box Draft + Dual-Intent Enhance (placeholder model names)."""
     api = {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "anima-base-v1.0.safetensors", "weight_dtype": "default"}},
         "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_06b_base.safetensors", "type": "stable_diffusion", "device": "default"}},
